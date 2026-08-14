@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persistent Theme Toggle</title>
+  <style>
+    /* ===== Base (Light Theme) ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f5f5f5;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      padding: 20px;
+    }
+
+    /* ===== Dark Theme ===== */
+    body.dark-theme {
+      background-color: #1a1a1a;
+      color: #f0f0f0;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body.dark-theme .card {
+      background: #2d2d2d;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+
+    p {
+      margin-bottom: 30px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    body.dark-theme p {
+      color: #bbb;
+    }
+
+    /* ===== Toggle Switch ===== */
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 32px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      border-radius: 32px;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(28px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Theme Toggle</h1>
+    <p>Switch between Light and Dark mode.<br>Your choice will be remembered.</p>
+
+    <div class="toggle-wrapper">
+      <span class="toggle-label">Light</span>
+
+      <label class="switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+      </label>
+
+      <span class="toggle-label">Dark</span>
+    </div>
+  </div>
+
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const body = document.body;
+
+    // 1. On page load → restore saved theme
+    const savedTheme = localStorage.getItem('theme');
+
+    if (savedTheme === 'dark') {
+      body.classList.add('dark-theme');
+      toggle.checked = true;
+    } else {
+      body.classList.remove('dark-theme');
+      toggle.checked = false;
+    }
+
+    // 2. When user toggles the switch
+    toggle.addEventListener('change', function () {
+      if (toggle.checked) {
+        // Switch to Dark Mode
+        body.classList.add('dark-theme');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        // Switch to Light Mode
+        body.classList.remove('dark-theme');
+        localStorage.setItem('theme', 'light');
+      }
+    });
+  </script>
+
+</body>
+</html>

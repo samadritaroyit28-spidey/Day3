@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Checkout Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .form-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #4CAF50;
+    }
+
+    input.error {
+      border-color: #e74c3c;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .success-message {
+      display: none;
+      text-align: center;
+      color: #27ae60;
+      font-weight: 600;
+      margin-top: 16px;
+      padding: 12px;
+      background: #e8f5e9;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-card">
+    <h1>Secure Checkout</h1>
+    <p class="subtitle">Client-side validation with RegEx</p>
+
+    <form id="checkoutForm" novalidate>
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com">
+        <div class="error-message" id="emailError">Please enter a valid email address.</div>
+      </div>
+
+      <!-- Credit Card -->
+      <div class="form-group">
+        <label for="card">Credit Card Number</label>
+        <input type="text" id="card" name="card" placeholder="1234567890123456" maxlength="16">
+        <div class="error-message" id="cardError">Credit card must contain exactly 16 digits.</div>
+      </div>
+
+      <button type="submit">Pay Now</button>
+    </form>
+
+    <div class="success-message" id="successMessage">
+      ✓ Validation passed! Form would now be submitted to the server.
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('checkoutForm');
+    const emailInput = document.getElementById('email');
+    const cardInput = document.getElementById('card');
+    const emailError = document.getElementById('emailError');
+    const cardError = document.getElementById('cardError');
+    const successMessage = document.getElementById('successMessage');
+
+    // Regular Expressions
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const cardRegex = /^\d{16}$/;   // exactly 16 digits
+
+    // Clear error when user starts typing again
+    emailInput.addEventListener('input', () => {
+      emailInput.classList.remove('error');
+      emailError.classList.remove('visible');
+      successMessage.style.display = 'none';
+    });
+
+    cardInput.addEventListener('input', () => {
+      // Allow only digits
+      cardInput.value = cardInput.value.replace(/\D/g, '');
+      cardInput.classList.remove('error');
+      cardError.classList.remove('visible');
+      successMessage.style.display = 'none';
+    });
+
+    // Intercept form submission
+    form.addEventListener('submit', function (e) {
+      // 1. Prevent default page reload
+      e.preventDefault();
+
+      // Reset previous errors
+      let isValid = true;
+      emailInput.classList.remove('error');
+      cardInput.classList.remove('error');
+      emailError.classList.remove('visible');
+      cardError.classList.remove('visible');
+      successMessage.style.display = 'none';
+
+      const emailValue = emailInput.value.trim();
+      const cardValue = cardInput.value.trim();
+
+      // 2. Validate Email with RegEx
+      if (!emailRegex.test(emailValue)) {
+        emailInput.classList.add('error');
+        emailError.classList.add('visible');
+        isValid = false;
+      }
+
+      // 3. Validate Credit Card – exactly 16 digits
+      if (!cardRegex.test(cardValue)) {
+        cardInput.classList.add('error');
+        cardError.classList.add('visible');
+        isValid = false;
+      }
+
+      // 4. If everything is valid
+      if (isValid) {
+        successMessage.style.display = 'block';
+        // In a real app you would now send the data to the server
+        // e.g. form.submit() or fetch(...)
+      }
+    });
+  </script>
+
+</body>
+</html>
